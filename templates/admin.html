@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRAS Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/styles/assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">
+        <h3>FRAS</h3>
+      </a>
+      <div class="d-flex align-items-center"
+        style="gap: 30px; margin-left: auto; margin-right: auto; color: var(--text-secondary); font-weight: 500;">
+        <span
+          style="color: var(--text-primary); border-bottom: 2px solid var(--accent-green); padding-bottom: 5px;">Dashboard</span>
+        <span>Reports</span>
+        <span>Settings</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <i class="fas fa-user-circle fa-2x" style="color: var(--text-secondary);"></i>
+        <span style="color: var(--text-secondary);">Admin: Project Owner</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-5">
+    <h2 class="mb-4">Dashboard Overview</h2>
+
+    <!-- 3 Card Grid -->
+    <div class="row features4">
+      <!-- Take Attendance Card -->
+      <div class="col-md-4 mb-4">
+        <div class="item-wrapper">
+          <i class="fas fa-camera-shutter fa-3x"></i>
+          <!-- Using generic camera icon, will fallback if fontawesome version issue -->
+          <i class="fas fa-camera fa-3x" style="display:none;"></i>
+          <h4 class="mb-2">Take Attendance</h4>
+          <a href="/home.html" class="btn btn-primary">Start Camera</a>
+          <p class="mt-3" style="color: var(--text-secondary); font-size: 0.9rem;">Face recognition active</p>
+        </div>
+      </div>
+
+      <!-- Add Students Card -->
+      <div class="col-md-4 mb-4">
+        <div class="item-wrapper">
+          <i class="fas fa-user-plus fa-3x" style="color: var(--text-secondary);"></i>
+          <h4 class="mb-2">Add Students</h4>
+          <a href="/admin/add_user" class="btn btn-outline">New Enrollment</a>
+          <p class="mt-3" style="color: var(--text-secondary); font-size: 0.9rem;">Scan faces or import lists</p>
+        </div>
+      </div>
+
+      <!-- Attendance Record Card -->
+      <div class="col-md-4 mb-4">
+        <div class="item-wrapper">
+          <i class="fas fa-list fa-3x" style="color: var(--text-secondary);"></i>
+          <h4 class="mb-2">Attendance Record</h4>
+          <a href="/admin/admin_attendance_list" class="btn btn-outline">View Logs</a>
+          <p class="mt-3" style="color: var(--text-secondary); font-size: 0.9rem;">Review daily and monthly data</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students Table Section -->
+    <div class="mt-5">
+      <h3 class="mb-4">Students Enrolled</h3>
+
+      <div class="row mb-2" style="color: var(--text-secondary); padding: 0 1.5rem;">
+        <div class="col-4">Student Name</div>
+        <div class="col-2">ID Number</div>
+        <div class="col-3">Last Check-in</div>
+        <div class="col-3">Attendance %</div>
+      </div>
+
+      {% if data %}
+      {% for student in data %}
+      <div class="student-row">
+        <div style="flex: 2; display: flex; align-items: center;">
+          <img src="{{ url_for('static', filename='Files/Images/'+ student['id']+'.jpg') }}" class="student-img"
+            onerror="this.src='https://via.placeholder.com/48'">
+          {{ student['name'] }}
+        </div>
+        <div style="flex: 1; color: var(--text-secondary);">
+          {{ student['id'] }}
+        </div>
+        <div style="flex: 1.5; color: var(--text-secondary);">
+          {% if student['last_attendance_time'] %}
+          {{ student['last_attendance_time'] }}
+          {% else %}
+          N/A
+          {% endif %}
+        </div>
+        <div style="flex: 1.5; display: flex; align-items: center;">
+          <div class="progress-bar-bg" style="margin-right: 15px;">
+            <!-- Calculate percent roughly for demo, max 100 -->
+            {% set percent = (student['total_attendance'] / 20 * 100)|int %}
+            {% if percent > 100 %}{% set percent = 100 %}{% endif %}
+            <div class="progress-bar-fill" style="width: {{ percent }}%;"></div>
+          </div>
+          <span style="min-width: 40px; text-align: right;">{{ percent }}%</span>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <p style="color: var(--text-secondary);">No students enrolled yet.</p>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <script src="/static/styles/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
